@@ -1,8 +1,9 @@
 package pages;
 
 import org.openqa.selenium.*;
-import org.openqa.selenium.support.PageFactory;
-import org.openqa.selenium.support.ui.*;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
 import java.time.Duration;
 
 public class JobSearchPage {
@@ -11,126 +12,103 @@ public class JobSearchPage {
     WebDriverWait wait;
     JavascriptExecutor js;
 
-    // Cookie + login locators
-    private By acceptAnalyticsCookies = By.xpath("//button[contains(text(),'Accept analytics cookies')]");
-    private By signInLink = By.xpath("//a[contains(text(),'Sign in')]");
-    private By emailField = By.xpath("/html/body/div[2]/main/div/div/form/div[1]/input");
-    private By passwordField = By.xpath("/html/body/div[2]/main/div/div/form/div[2]/input");
-    private By signInButton = By.xpath("/html/body/div[2]/main/div/div/form/input[2]");
-
-    // Header Search link
-    private By headerSearchLink = By.xpath("/html/body/div[1]/header[1]/nav[1]/ul[1]/li[2]/a[1]");
-
-    // Job search form locators
-    private By jobTitleField = By.xpath("/html/body/div[2]/main/div/div/div/form/fieldset[1]/div[2]/div[1]/input[1]");
-    private By locationField = By.xpath("/html/body/div[2]/main/div/div/div/form/fieldset[1]/div[3]/div/div[2]/div/input");
-    private By distanceDropdown = By.xpath("/html[1]/body[1]/div[2]/main[1]/div[1]/div[1]/div[1]/form[1]/fieldset[1]/div[4]/div[1]/select[1]");
-    private By searchButton = By.xpath("/html/body/div[2]/main/div/div/div/form/fieldset[3]/div/div[2]/input");
-
-    // Sign out link
-    private By signOutLink = By.xpath("/html/body/div[1]/header/div/div[2]/nav/ul/li[1]/a[2]");
-
     public JobSearchPage(WebDriver driver) {
         this.driver = driver;
-        this.wait = new WebDriverWait(driver, Duration.ofSeconds(25));
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(20));
         this.js = (JavascriptExecutor) driver;
-        PageFactory.initElements(driver, this);
     }
 
-    // Step 1: Accept analytics cookies
-    public void acceptCookies() {
-        try {
-            wait.until(ExpectedConditions.elementToBeClickable(acceptAnalyticsCookies)).click();
-            System.out.println("✅ Accepted analytics cookies");
-        } catch (Exception e) {
-            System.out.println("⚠️ Analytics cookies not shown or already accepted");
-        }
+    // ---------------------------
+    // Locators
+    // ---------------------------
+    private By jobTitleInput = By.xpath("/html/body/div[2]/main/div[1]/div/div/form/fieldset[1]/div[2]/div/input");
+    private By locationInput = By.xpath("/html/body/div[2]/main/div[1]/div/div/form/fieldset[1]/div[3]/div/div[2]/div/input");
+    private By distanceSelect = By.xpath("/html/body/div[2]/main/div[1]/div/div/form/fieldset[1]/div[4]/div/select");
+    private By searchButton = By.xpath("/html/body/div[2]/main/div[1]/div/div/form/fieldset[3]/div/div[2]/input");
+
+    // Filters
+    private By workingPatternSummary = By.xpath("/html/body/div[2]/main/div[2]/div/div/form/fieldset[1]/details[3]/summary");
+    private By fullTimeCheckbox = By.xpath("/html/body/div[2]/main/div[2]/div/div/form/fieldset[1]/details[3]/div/div/div[1]/input");
+
+    private By contractTypeSummary = By.xpath("/html/body/div[2]/main/div[2]/div/div/form/fieldset[1]/details[4]/summary");
+    private By permanentCheckbox = By.xpath("/html/body/div[2]/main/div[2]/div/div/form/fieldset[1]/details[4]/div/div/div[1]/input");
+
+    private By staffGroupSummary = By.xpath("/html/body/div[2]/main/div[2]/div/div/form/fieldset[1]/details[5]/summary");
+    private By additionalClinicalServicesCheckbox = By.xpath("/html/body/div[2]/main/div[2]/div/div/form/fieldset[1]/details[5]/div/div/div[1]/input");
+
+    private By payRangeSummary = By.xpath("/html/body/div[2]/main/div[2]/div/div/form/fieldset[1]/details[6]/summary");
+    private By payRange30to40k = By.xpath("/html/body/div[2]/main/div[2]/div/div/form/fieldset[1]/details[6]/div/div/div[4]/input");
+
+    private By nhsPayGradesSummary = By.xpath("/html/body/div[2]/main/div[2]/div/div/form/fieldset[1]/details[7]/summary");
+    private By band2Checkbox = By.xpath("/html/body/div[2]/main/div[2]/div/div/form/fieldset[1]/details[7]/div/div/div[1]/input");
+
+    private By applyFiltersButton = By.xpath("/html/body/div[2]/main/div[2]/div/div/form/input");
+
+    // ---------------------------
+    // Actions
+    // ---------------------------
+    public void enterJobTitle(String job) {
+        WebElement jobInput = wait.until(ExpectedConditions.presenceOfElementLocated(jobTitleInput));
+        jobInput.clear();
+        jobInput.sendKeys(job);
     }
 
-    // Step 2: Login
-    public void login(String email, String password) {
-        try {
-            wait.until(ExpectedConditions.elementToBeClickable(signInLink)).click();
-            System.out.println("🟢 Clicked Sign In link");
-
-            js.executeScript("window.scrollBy(0, 400);");
-            wait.until(ExpectedConditions.visibilityOfElementLocated(emailField));
-
-            WebElement emailInput = driver.findElement(emailField);
-            emailInput.clear();
-            emailInput.sendKeys(email);
-
-            WebElement passwordInput = driver.findElement(passwordField);
-            passwordInput.clear();
-            passwordInput.sendKeys(password);
-
-            System.out.println("🟢 Entered Email and Password");
-
-            WebElement signInBtn = driver.findElement(signInButton);
-            js.executeScript("arguments[0].scrollIntoView(true);", signInBtn);
-            js.executeScript("arguments[0].click();", signInBtn);
-            System.out.println("✅ Clicked Sign In button");
-
-            Thread.sleep(4000);
-        } catch (Exception e) {
-            System.out.println("❌ Login failed: " + e.getMessage());
-        }
+    public void enterLocation(String location) {
+        WebElement locInput = wait.until(ExpectedConditions.presenceOfElementLocated(locationInput));
+        locInput.clear();
+        locInput.sendKeys(location);
     }
 
-    // Step 3: Click "Search" in header
-    public void clickHeaderSearch() {
-        try {
-            WebElement searchLink = wait.until(ExpectedConditions.elementToBeClickable(headerSearchLink));
-            js.executeScript("arguments[0].click();", searchLink);
-            System.out.println("🔍 Clicked 'Search' link in header");
-            Thread.sleep(3000);
-        } catch (Exception e) {
-            System.out.println("❌ Could not click search link: " + e.getMessage());
-        }
+    public void selectDistance(String distance) {
+        WebElement dist = wait.until(ExpectedConditions.presenceOfElementLocated(distanceSelect));
+        dist.sendKeys(distance);
     }
 
-    // Step 4: Enter job title, location, distance, then search
-    public void enterJobSearchDetails(String jobTitle, String location, String distanceText) {
-        try {
-            wait.until(ExpectedConditions.visibilityOfElementLocated(jobTitleField));
-
-            js.executeScript("window.scrollBy(0, 400);");
-
-            WebElement jobInput = driver.findElement(jobTitleField);
-            jobInput.clear();
-            jobInput.sendKeys(jobTitle);
-            System.out.println("💼 Job Title entered: " + jobTitle);
-
-            WebElement locInput = driver.findElement(locationField);
-            locInput.clear();
-            locInput.sendKeys(location);
-            System.out.println("📍 Location entered: " + location);
-
-            WebElement distanceSelect = driver.findElement(distanceDropdown);
-            Select select = new Select(distanceSelect);
-            select.selectByVisibleText(distanceText);
-            System.out.println("📏 Distance selected: " + distanceText);
-
-            WebElement searchBtn = driver.findElement(searchButton);
-            js.executeScript("arguments[0].scrollIntoView(true);", searchBtn);
-            js.executeScript("arguments[0].click();", searchBtn);
-            System.out.println("🔎 Clicked Search button");
-
-            Thread.sleep(4000);
-        } catch (Exception e) {
-            System.out.println("❌ Failed to perform job search: " + e.getMessage());
-        }
+    public void clickSearch() throws InterruptedException {
+        driver.findElement(searchButton).click();
+        Thread.sleep(5000); // Pause to allow results to load
     }
 
-    // Step 5: Sign out
-    public void signOut() {
+    // Helper to click checkboxes with scrolling
+    private void clickCheckbox(By summary, By checkbox) throws InterruptedException {
+        wait.until(ExpectedConditions.elementToBeClickable(summary)).click();
+        Thread.sleep(1000);
+        WebElement cb = wait.until(ExpectedConditions.presenceOfElementLocated(checkbox));
+        js.executeScript("arguments[0].scrollIntoView(true);", cb);
+        Thread.sleep(500);
         try {
-            js.executeScript("window.scrollTo(0, 0);");
-            WebElement signOut = wait.until(ExpectedConditions.elementToBeClickable(signOutLink));
-            js.executeScript("arguments[0].click();", signOut);
-            System.out.println("✅ Signed out successfully");
+            cb.click();
         } catch (Exception e) {
-            System.out.println("❌ Sign out failed: " + e.getMessage());
+            js.executeScript("arguments[0].click();", cb);
         }
+        Thread.sleep(500);
+    }
+
+    public void selectFullTime() throws InterruptedException {
+        clickCheckbox(workingPatternSummary, fullTimeCheckbox);
+    }
+
+    public void selectPermanent() throws InterruptedException {
+        clickCheckbox(contractTypeSummary, permanentCheckbox);
+    }
+
+    public void selectAdditionalClinicalServices() throws InterruptedException {
+        clickCheckbox(staffGroupSummary, additionalClinicalServicesCheckbox);
+    }
+
+    public void selectPayRange30to40k() throws InterruptedException {
+        clickCheckbox(payRangeSummary, payRange30to40k);
+    }
+
+    public void selectBand2() throws InterruptedException {
+        clickCheckbox(nhsPayGradesSummary, band2Checkbox);
+    }
+
+    public void clickApplyFilters() throws InterruptedException {
+        WebElement applyBtn = wait.until(ExpectedConditions.elementToBeClickable(applyFiltersButton));
+        js.executeScript("arguments[0].scrollIntoView(true);", applyBtn);
+        Thread.sleep(500);
+        applyBtn.click();
+        Thread.sleep(3000);
     }
 }
